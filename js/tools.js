@@ -38,6 +38,8 @@
     desc: 'SQL 语句关键字大写、缩进美化。' },
   { id: 'xml', group: '格式化', icon: 'xml', name: 'XML 格式化',
     desc: 'XML 美化、压缩。' },
+  { id: 'xml2json', group: '格式化', icon: 'xml2json', name: 'XML 转 JSON',
+    desc: 'XML 转 JSON，支持中英映射、OBJECT/ARRAY 规则、批量与 ZIP 转换。' },
   { id: 'markdown', group: '格式化', icon: 'markdown', name: 'Markdown 预览',
     desc: '左侧写 Markdown，右侧实时渲染预览。' },
   { id: 'yaml', group: '格式化', icon: 'yaml', name: 'YAML ↔ JSON',

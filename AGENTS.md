@@ -35,13 +35,14 @@ wake_tools/
 ├── js/
 │   ├── icons.js       # SVG 图标常量 (NS.IC / NS.SVG)
 │   ├── utils.js       # 通用工具函数 (复制、toast、防抖等)
-│   ├── tools.js       # 所有 30+ 工具的注册表与实现
+│   ├── tools.js       # NS.TOOLS 元数据注册表与主要工具实现
+│   ├── xml2json.js    # XML 转 JSON 独立模块 (挂载 NS.Tools.xml2json)
 │   └── app.js         # 路由、搜索、主题切换等入口逻辑
 ├── wrangler.jsonc     # Cloudflare Workers 配置 (assets 模式)
-└── README.md          # 占位文件 (UTF-16 LE,只有一句标题)
+└── README.md          # 中文说明文档 (另有 README.en.md)
 ```
 
-**加载顺序硬编码在 `index.html`**:`icons.js` → `utils.js` → `tools.js` → `app.js` (均带 `defer`,按文档顺序执行)。新增脚本必须按这个顺序追加,且自检不破坏全局命名空间 (`window.WT`)。
+**加载顺序硬编码在 `index.html`**:`icons.js` → `utils.js` → `tools.js` → `xml2json.js` → `app.js` (均带 `defer`,按文档顺序执行)。新增脚本必须按这个顺序追加,且自检不破坏全局命名空间 (`window.WT`)。
 
 **缓存失效规则**:`_headers` 把 `/js/*`、`/css/*` 设为一年 immutable,失效全靠 `index.html` 里的 `?v=N` 查询参数 —— **改动任何 js/css 内容后必须同步 bump 对应的 `?v=N`**,否则老用户一年内看不到更新。字体策略:中文走系统字体栈,不加载 Inter;JetBrains Mono 用 `media="print" onload` 异步加载,不要改回渲染阻塞的同步 `<link>`。
 
@@ -56,7 +57,7 @@ wake_tools/
 - 字符串一律双引号,缩进 2 空格
 - 中文 UI 文案,代码注释也可用中文
 - 图标统一走 `NS.IC(svgPath)` 工厂函数,内联 SVG 不写死
-- 工具注册走 `WT.tools.register({ id, name, icon, render })`,新工具先在 `icons.js` 加图标再注册
+- 工具元数据加到 `js/tools.js` 的 `NS.TOOLS`,实现挂到 `NS.Tools[id]`(返回 `{ view, bind }`);代码量大的独立模块可单独放 `js/<name>.js` 挂载 `NS.Tools`,在 `index.html` 于 `tools.js` 后、`app.js` 前引入
 - 改 CSS 优先复用现有的 CSS 变量 (`--bg`, `--fg`, `--accent` 等),不新增 magic color
 
 ## Testing instructions
@@ -99,6 +100,6 @@ Commit 信息里附**手动验证清单**(边界用例、浏览器测试等),重
 
 - 这是个**用户公开访问**的小工具集,UI 一致性比"巧妙"更重要
 - 新工具优先复用现有 `WT.utils.*` 工具函数,不要重新发明轮子
-- 改动 `js/tools.js` 时注意文件已经 200KB,新增工具放在文件末尾的注册区,保持一致性
+- 改动 `js/tools.js` 时注意文件已超 200KB,小工具放在文件末尾的 `NS.Tools` 注册区;配置多、体量大的工具优先独立成模块文件(参考 `js/xml2json.js`)
 - 工具页布局:顶层 `.row` 会把整页锁在一屏(`.tool-panel:has(> .row)`),短视口下左栏内容溢出、**被右栏面板压住**。配置项多的新工具用上下堆叠的 `.panel`(参考 UUID / Lorem / 假数据),别套 `.row` 双栏
 - 未提交改动 (`git status` 看到的 `js/icons.js`、`js/tools.js`) 通常是上一次会话遗留,开始工作前先确认是否要保留

@@ -790,13 +790,29 @@ code { font-size: 0.9em; }
 }
 
 .switch {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 10px;
   cursor: pointer;
   user-select: none;
 }
-.switch input { display: none; }
+/* 不用 display:none，保留 Tab 可聚焦与 Space 切换；透明覆盖在滑轨上，视觉不变 */
+.switch input {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 18px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.switch input:focus-visible + .switch-track {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
 .switch-track {
   width: 30px; height: 18px;
   background: var(--bg-active);
@@ -2144,3 +2160,29 @@ code { font-size: 0.9em; }
   border-bottom: 1px solid var(--border);
 }
 .jtoolbar > .jspacer { flex: 1; }
+/* ============================================================
+   XML 转 JSON 工具（拖放区 / 拖拽高亮）
+   ============================================================ */
+.x2j-drop {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 20px 16px;
+  text-align: center;
+  background: var(--bg-elev-2);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+.x2j-drop:hover,
+.x2j-drop.dragover,
+.textarea.dragover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+/* XML 转 JSON：文本模式内部自适应双列（桌面并排、窄屏自动单列，不触发顶层 .row 锁屏） */
+.x2j-text-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 16px 24px;
+  align-items: stretch;
+}
+

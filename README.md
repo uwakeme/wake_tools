@@ -10,7 +10,7 @@
 
 **为开发者准备的随取随用工具箱**
 
-31 个常用小工具，一个页面全搞定。打开即用，无需登录，无需后端。
+32 个常用小工具，一个页面全搞定。打开即用，无需登录，无需后端。
 
 [![GitHub stars][stars-shield]][stars-url]
 [![GitHub forks][forks-shield]][forks-url]
@@ -67,7 +67,7 @@ Wake Tools 是一套纯静态的开发者工具箱。时间戳转换、JSON 格�
 
 ## 工具一览
 
-共 31 个工具，分 9 类。
+共 32 个工具，分 9 类。
 
 ### 编码转换
 
@@ -93,6 +93,7 @@ Wake Tools 是一套纯静态的开发者工具箱。时间戳转换、JSON 格�
 | JSON 格式化 | 格式化、压缩、去注释、转义、转 GET、生成类型代码、树内编辑删除 |
 | SQL 格式化 | SQL 语句关键字大写、缩进美化 |
 | XML 格式化 | XML 美化、压缩 |
+| XML 转 JSON | XML 转 JSON，支持中英映射、OBJECT/ARRAY 规则、批量文件/文件夹与 ZIP 转换 |
 | Markdown 预览 | 左侧写 Markdown，右侧实时渲染预览 |
 | YAML ↔ JSON | YAML 与 JSON 互转，支持基础语法 |
 | JSON ↔ CSV | JSON 对象数组与 CSV 互转，支持引号转义与类型推断 |
@@ -149,7 +150,7 @@ Wake Tools 是一套纯静态的开发者工具箱。时间戳转换、JSON 格�
 
 ## 功能特性
 
-- 31 个工具全部在浏览器本地运行，输入内容不出本机
+- 32 个工具全部在浏览器本地运行，输入内容不出本机
 - ⌘K / Ctrl+K 或者按 `/` 直接聚焦搜索框，左侧列表实时过滤
 - 明暗主题一键切换，选择记在 localStorage，刷新不丢
 - 工具页的输入内容按会话保存，切走再回来还在，关掉标签页自动清空
@@ -233,7 +234,7 @@ https://tools.uwakeme.top/#/timestamp
 
 ```text
 wake_tools/
-├── index.html         # 单页入口，按顺序加载 icons → utils → tools → app
+├── index.html         # 单页入口，按顺序加载 icons → utils → tools → xml2json → app
 ├── _headers           # Cloudflare 缓存策略
 ├── sw.js              # Service Worker：导航网络优先，资源缓存优先
 ├── css/
@@ -241,7 +242,8 @@ wake_tools/
 ├── js/
 │   ├── icons.js       # SVG 图标常量
 │   ├── utils.js       # 复制、toast、防抖等通用函数
-│   ├── tools.js       # 全部 31 个工具的注册表与实现
+│   ├── tools.js       # 工具元数据注册表（NS.TOOLS）与主要工具实现
+│   ├── xml2json.js     # XML 转 JSON 独立模块（挂载 NS.Tools.xml2json）
 │   └── app.js         # 路由、搜索、主题切换
 ├── assets/
 │   └── banner.svg     # README 顶图
@@ -250,7 +252,7 @@ wake_tools/
 
 ## 开发新工具
 
-工具全部集中在 `js/tools.js` 里，分两部分：
+工具元数据集中在 `js/tools.js` 的 `NS.TOOLS`，实现挂在 `NS.Tools` 上（代码量较大的独立模块可单独成文件，如 `js/xml2json.js`，在 `index.html` 里于 `tools.js` 之后、`app.js` 之前引入）：
 
 - `NS.TOOLS` 数组：每个工具的元数据（`id`、`group`、`icon`、`name`、`desc`），侧边栏和首页卡片都读它
 - `NS.Tools` 工厂：每个 `id` 对应一个返回 `{ view, bind }` 的函数，`view` 渲染 HTML，`bind` 挂事件
@@ -258,7 +260,7 @@ wake_tools/
 加一个工具大致是这么走：
 
 1. 在 `js/icons.js` 里加图标常量
-2. 在 `js/tools.js` 的 `NS.TOOLS` 里加元数据，在 `NS.Tools` 里加实现
+2. 在 `js/tools.js` 的 `NS.TOOLS` 里加元数据，在 `NS.Tools`（或独立模块文件挂载到 `NS.Tools`）里加实现
 3. 在 `index.html` 里 bump 对应脚本的 `?v=N`
 
 第 3 步不能忘。`_headers` 把 `/js/*` 和 `/css/*` 设成了一年 immutable 缓存，版本号不变的话老用户一年内看不到更新。

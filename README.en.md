@@ -10,7 +10,7 @@
 
 **A grab-and-go toolbox for developers**
 
-31 everyday utilities on a single page. Open it and start using it. No sign-up, no backend.
+32 everyday utilities on a single page. Open it and start using it. No sign-up, no backend.
 
 [![GitHub stars][stars-shield]][stars-url]
 [![GitHub forks][forks-shield]][forks-url]
@@ -67,7 +67,7 @@ Live site: <https://tools.uwakeme.top/>
 
 ## Tools
 
-31 tools in 9 categories. Tool names below are the labels you see in the app sidebar.
+32 tools in 9 categories. Tool names below are the labels you see in the app sidebar.
 
 ### Encoding
 
@@ -93,6 +93,7 @@ Live site: <https://tools.uwakeme.top/>
 | JSON 格式化 | Format, minify, strip comments, escape, turn into a GET query, emit typed code, edit and delete inside the tree view |
 | SQL 格式化 | Uppercase keywords and indent SQL statements |
 | XML 格式化 | Pretty-print and minify XML |
+| XML 转 JSON | Convert XML to JSON with Chinese-English mapping, OBJECT/ARRAY rules, batch files/folders, and ZIP |
 | Markdown 预览 | Type Markdown on the left, watch it render on the right |
 | YAML ↔ JSON | Convert between YAML and JSON, basic syntax |
 | JSON ↔ CSV | Convert between a JSON array of objects and CSV, with quote escaping and type inference |
@@ -149,7 +150,7 @@ Live site: <https://tools.uwakeme.top/>
 
 ## Features
 
-- All 31 tools run locally in the browser. What you type stays on your machine.
+- All 32 tools run locally in the browser. What you type stays on your machine.
 - Press `⌘K` / `Ctrl+K`, or just `/`, to jump to the search box and filter the sidebar as you type.
 - One click between light and dark themes. The choice is remembered between visits.
 - Input on a tool page survives a detour to another tool, and clears when you close the tab.
@@ -233,7 +234,7 @@ Every output area has a copy button that drops the value into your clipboard.
 
 ```text
 wake_tools/
-├── index.html         # Single entry page, loads icons → utils → tools → app in order
+├── index.html         # Single entry page, loads icons → utils → tools → xml2json → app in order
 ├── _headers           # Cloudflare cache policy
 ├── sw.js              # Service worker: network-first for navigation, cache-first for assets
 ├── css/
@@ -241,7 +242,8 @@ wake_tools/
 ├── js/
 │   ├── icons.js       # SVG icon constants
 │   ├── utils.js       # Copy, toast, debounce, and other shared helpers
-│   ├── tools.js       # Registry and implementation of all 31 tools
+│   ├── tools.js       # Tool metadata registry (NS.TOOLS) and main tool implementations
+│   ├── xml2json.js     # XML to JSON module (mounts NS.Tools.xml2json)
 │   └── app.js         # Routing, search, theme toggle
 ├── assets/
 │   └── banner.svg     # README banner
@@ -250,7 +252,7 @@ wake_tools/
 
 ## Adding a Tool
 
-Every tool lives in `js/tools.js`, split across two parts:
+Tool metadata lives in `NS.TOOLS` inside `js/tools.js`, and implementations mount on `NS.Tools` (larger standalone modules can live in their own file, e.g. `js/xml2json.js`, loaded in `index.html` after `tools.js` and before `app.js`):
 
 - `NS.TOOLS` holds the metadata for each tool (`id`, `group`, `icon`, `name`, `desc`). The sidebar and the home page cards both read from it.
 - `NS.Tools` holds one factory per `id`. Each returns `{ view, bind }`, where `view` renders the markup and `bind` attaches the event handlers.
@@ -258,7 +260,7 @@ Every tool lives in `js/tools.js`, split across two parts:
 To add one:
 
 1. Add the icon constant in `js/icons.js`
-2. Add the metadata to `NS.TOOLS` and the implementation to `NS.Tools` in `js/tools.js`
+2. Add the metadata to `NS.TOOLS` and the implementation to `NS.Tools` (in `js/tools.js` or an imported module file)
 3. Bump the `?v=N` query string for that script in `index.html`
 
 Step 3 is not optional. `_headers` marks `/js/*` and `/css/*` as immutable for a year, so without a version bump returning visitors keep the old file.
